@@ -118,67 +118,37 @@ export function MaterialDetalhePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#141716] text-slate-900">
-      <header className="bg-[#181b1a] text-white border-b border-white/10">
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="font-bold text-lg tracking-tight text-white">
-            Coleta Seletiva
-          </Link>
-          <nav aria-label="Navegação principal" className="flex items-center gap-5 text-sm">
-            <Link to="/" className="text-slate-300 hover:text-white transition-colors">
-              Início
-            </Link>
-            <Link to="/pontos" className="text-slate-300 hover:text-white transition-colors">
-              Pontos de coleta
-            </Link>
-            <Link
-              to="/materiais"
-              aria-current="page"
-              className="text-emerald-400 font-semibold"
-            >
-              Materiais
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <section
-        aria-labelledby="titulo-detalhe-material"
-        className="bg-gradient-to-b from-[#0b2b1d] to-[#11241c] text-white py-8 px-4 border-b border-emerald-950"
-      >
-        <div className="max-w-3xl mx-auto">
-          <Link
-            to="/materiais"
-            className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-300 hover:text-emerald-200 mb-2"
-          >
+    <div className="mat-page">
+      <section aria-labelledby="titulo-detalhe-material" className="mat-hero">
+        <div className="mat-container">
+          <Link to="/materiais" className="mat-back-link">
             ← Voltar para a listagem
           </Link>
-          <h1 id="titulo-detalhe-material" className="text-3xl font-bold tracking-tight">
+          <p className="mat-eyebrow">Consulta do catálogo</p>
+          <h1 id="titulo-detalhe-material" className="mat-title">
             Detalhes do material
           </h1>
         </div>
       </section>
 
-      <main className="flex-1 py-6 px-4 space-y-4 max-w-3xl w-full mx-auto">
+      <div className="mat-main mat-container">
         {loading && (
-          <div
-            role="status"
-            className="rounded-xl bg-amber-50/95 border border-amber-200 px-4 py-3.5 text-amber-950"
-          >
-            <p className="text-sm font-semibold">Carregando detalhes do material...</p>
+          <div role="status" className="mat-alert-error">
+            <p>
+              <strong>Carregando detalhes do material...</strong>
+            </p>
           </div>
         )}
 
         {!loading && erro && (
-          <div
-            role="alert"
-            className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3.5 text-rose-950 space-y-1.5"
-          >
-            <p className="text-sm font-semibold">{erro}</p>
+          <div role="alert" className="mat-alert-error">
+            <p>
+              <strong>{erro}</strong>
+            </p>
             <button
               type="button"
               onClick={carregarDetalhe}
-              className="text-sm font-semibold text-rose-700 underline hover:text-rose-800"
+              className="mat-btn-secondary"
             >
               Tentar novamente
             </button>
@@ -186,46 +156,35 @@ export function MaterialDetalhePage() {
         )}
 
         {!loading && !erro && material && (
-          <article className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <article className="mat-card">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900">{material.nome}</h2>
+              <h2>{material.nome}</h2>
+              <span className="mat-badge">{material.categoria}</span>
             </div>
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Categoria
-                </dt>
-                <dd className="mt-1 text-sm font-medium text-slate-900">
-                  {material.categoria}
-                </dd>
+            <dl className="mat-field">
+              <div className="mat-field">
+                <dt className="mat-label">Categoria</dt>
+                <dd>{material.categoria}</dd>
               </div>
 
               {typeof material.ativo === "boolean" && (
-                <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Situação
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-slate-900">
-                    {material.ativo ? "Ativo" : "Inativo"}
-                  </dd>
+                <div className="mat-field">
+                  <dt className="mat-label">Situação</dt>
+                  <dd>{material.ativo ? "Ativo" : "Inativo"}</dd>
                 </div>
               )}
 
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Descrição
-                </dt>
-                <dd className="mt-1 text-sm text-slate-700">
-                  {material.descricao || "Sem descrição informada."}
-                </dd>
+              <div className="mat-field">
+                <dt className="mat-label">Descrição</dt>
+                <dd>{material.descricao || "Sem descrição informada."}</dd>
               </div>
             </dl>
 
-            <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
+            <div className="mat-actions">
               <Link
                 to={`/materiais/${material.id}/editar`}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 text-sm font-semibold transition-colors"
+                className="mat-btn-primary"
               >
                 Editar
               </Link>
@@ -233,18 +192,14 @@ export function MaterialDetalhePage() {
                 type="button"
                 disabled={excluindo}
                 onClick={handleExcluir}
-                className="rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white px-4 py-2 text-sm font-semibold transition-colors"
+                className="mat-btn-danger"
               >
                 {excluindo ? "Excluindo..." : "Excluir"}
               </button>
             </div>
           </article>
         )}
-      </main>
-
-      <footer className="py-5 px-4 text-center text-xs text-slate-400 border-t border-white/10">
-        Coleta Seletiva — projeto acadêmico
-      </footer>
+      </div>
     </div>
   );
 }

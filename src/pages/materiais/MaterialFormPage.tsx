@@ -153,60 +153,17 @@ export function MaterialFormPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#141716] text-slate-900">
-      <header className="bg-[#181b1a] text-white border-b border-white/10">
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="font-bold text-lg tracking-tight text-white">
-            Coleta Seletiva
-          </Link>
-          <nav
-            aria-label="Navegação principal"
-            className="flex items-center gap-5 text-sm"
-          >
-            <Link
-              to="/"
-              className="text-slate-300 hover:text-white transition-colors"
-            >
-              Início
-            </Link>
-            <Link
-              to="/pontos"
-              className="text-slate-300 hover:text-white transition-colors"
-            >
-              Pontos de coleta
-            </Link>
-            <Link
-              to="/materiais"
-              aria-current="page"
-              className="text-emerald-400 font-semibold"
-            >
-              Materiais
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <section
-        aria-labelledby="titulo-form-material"
-        className="bg-gradient-to-b from-[#0b2b1d] to-[#11241c] text-white py-8 px-4 border-b border-emerald-950"
-      >
-        <div className="max-w-3xl mx-auto">
-          <Link
-            to="/materiais"
-            className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-300 hover:text-emerald-200 mb-2"
-          >
+    <div className="mat-page">
+      <section aria-labelledby="titulo-form-material" className="mat-hero">
+        <div className="mat-container">
+          <Link to="/materiais" className="mat-back-link">
             ← Voltar para a listagem
           </Link>
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-1">
-            Gerenciamento do catálogo
-          </p>
-          <h1
-            id="titulo-form-material"
-            className="text-3xl font-bold tracking-tight mb-2"
-          >
+          <p className="mat-eyebrow">Gerenciamento do catálogo</p>
+          <h1 id="titulo-form-material" className="mat-title">
             {isEdicao ? "Editar material" : "Novo material"}
           </h1>
-          <p className="text-sm text-emerald-100/80 max-w-xl leading-relaxed">
+          <p className="mat-subtitle">
             {isEdicao
               ? "Atualize as informações e a disponibilidade do material selecionado."
               : "Cadastre um novo tipo de material para compor o catálogo da coleta seletiva."}
@@ -214,29 +171,25 @@ export function MaterialFormPage() {
         </div>
       </section>
 
-      <main className="flex-1 py-6 px-4 space-y-4 max-w-3xl w-full mx-auto">
+      <div className="mat-main mat-container">
         {carregandoDados && (
-          <div
-            role="status"
-            className="rounded-xl bg-amber-50/95 border border-amber-200 px-4 py-3.5 text-amber-950"
-          >
-            <p className="text-sm font-semibold">
-              Carregando dados do material...
+          <div role="status" className="mat-alert-error">
+            <p>
+              <strong>Carregando dados do material...</strong>
             </p>
           </div>
         )}
 
         {!carregandoDados && erro && (
-          <div
-            role="alert"
-            className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3.5 text-rose-950 space-y-1.5"
-          >
-            <p className="text-sm font-semibold">{erro}</p>
+          <div role="alert" className="mat-alert-error">
+            <p>
+              <strong>{erro}</strong>
+            </p>
             {isEdicao && !nome && (
               <button
                 type="button"
                 onClick={carregarMaterialParaEdicao}
-                className="text-sm font-semibold text-rose-700 underline hover:text-rose-800"
+                className="mat-btn-secondary"
               >
                 Tentar carregar novamente
               </button>
@@ -245,15 +198,9 @@ export function MaterialFormPage() {
         )}
 
         {!carregandoDados && (
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-4"
-          >
-            <div>
-              <label
-                htmlFor="material-nome"
-                className="block text-sm font-semibold text-slate-800 mb-1.5"
-              >
+          <form onSubmit={handleSubmit} className="mat-card">
+            <div className="mat-field">
+              <label htmlFor="material-nome" className="mat-label">
                 Nome
               </label>
               <input
@@ -264,22 +211,19 @@ export function MaterialFormPage() {
                 placeholder="Ex.: Garrafa PET"
                 maxLength={100}
                 required
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
+                className="mat-input"
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="material-categoria"
-                className="block text-sm font-semibold text-slate-800 mb-1.5"
-              >
+            <div className="mat-field">
+              <label htmlFor="material-categoria" className="mat-label">
                 Categoria
               </label>
               <select
                 id="material-categoria"
                 value={categoria}
                 onChange={(e) => setCategoria(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+                className="mat-select"
               >
                 {CATEGORIAS.map((item) => (
                   <option key={item.value} value={item.value}>
@@ -289,11 +233,8 @@ export function MaterialFormPage() {
               </select>
             </div>
 
-            <div>
-              <label
-                htmlFor="material-descricao"
-                className="block text-sm font-semibold text-slate-800 mb-1.5"
-              >
+            <div className="mat-field">
+              <label htmlFor="material-descricao" className="mat-label">
                 Descrição
               </label>
               <textarea
@@ -303,31 +244,27 @@ export function MaterialFormPage() {
                 placeholder="Ex.: Embalagens plásticas limpas e secas"
                 maxLength={255}
                 rows={3}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
+                className="mat-textarea"
               />
             </div>
 
-            <div className="pt-1">
-              <label
-                htmlFor="material-ativo"
-                className="inline-flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer"
-              >
+            <div>
+              <label htmlFor="material-ativo" className="mat-actions">
                 <input
                   id="material-ativo"
                   type="checkbox"
                   checked={ativo}
                   onChange={(e) => setAtivo(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600"
                 />
-                Material ativo
+                <span className="mat-label">Material ativo</span>
               </label>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100">
+            <div className="mat-actions">
               <button
                 type="submit"
                 disabled={salvando}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white px-4 py-2.5 text-sm font-semibold transition-colors"
+                className="mat-btn-primary"
               >
                 {salvando
                   ? "Salvando..."
@@ -337,18 +274,15 @@ export function MaterialFormPage() {
               </button>
               <Link
                 to="/materiais"
-                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-2.5 text-sm font-medium transition-colors"
+                className="mat-btn-secondary"
+                style={{ width: "auto" }}
               >
                 Cancelar
               </Link>
             </div>
           </form>
         )}
-      </main>
-
-      <footer className="py-5 px-4 text-center text-xs text-slate-400 border-t border-white/10">
-        Coleta Seletiva — projeto acadêmico
-      </footer>
+      </div>
     </div>
   );
 }

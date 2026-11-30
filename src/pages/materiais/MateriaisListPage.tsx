@@ -135,61 +135,27 @@ export function MateriaisListPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#141716] text-slate-900">
-      <header className="bg-[#181b1a] text-white border-b border-white/10">
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="font-bold text-lg tracking-tight text-white">
-            Coleta Seletiva
-          </Link>
-          <nav aria-label="Navegação principal" className="flex items-center gap-5 text-sm">
-            <Link to="/" className="text-slate-300 hover:text-white transition-colors">
-              Início
-            </Link>
-            <Link to="/pontos" className="text-slate-300 hover:text-white transition-colors">
-              Pontos de coleta
-            </Link>
-            <Link
-              to="/materiais"
-              aria-current="page"
-              className="text-emerald-400 font-semibold"
-            >
-              Materiais
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <section
-        aria-labelledby="titulo-materiais"
-        className="bg-gradient-to-b from-[#0b2b1d] to-[#11241c] text-white py-8 px-4 border-b border-emerald-950"
-      >
-        <div className="max-w-3xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-2">
-            Catálogo e destinação correta
-          </p>
-          <h1 id="titulo-materiais" className="text-3xl font-bold tracking-tight mb-2">
+    <div className="mat-page">
+      <section aria-labelledby="titulo-materiais" className="mat-hero">
+        <div className="mat-container">
+          <p className="mat-eyebrow">Catálogo e destinação correta</p>
+          <h1 id="titulo-materiais" className="mat-title">
             Materiais
           </h1>
-          <p className="text-sm text-emerald-100/80 max-w-xl mb-5 leading-relaxed">
+          <p className="mat-subtitle">
             Consulte os materiais cadastrados, filtre por categoria e gerencie os itens
             disponíveis para coleta seletiva.
           </p>
-          <Link
-            to="/materiais/novo"
-            className="inline-flex items-center justify-center rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2.5 transition-colors"
-          >
+          <Link to="/materiais/novo" className="mat-btn-primary">
             Cadastrar material
           </Link>
         </div>
       </section>
 
-      <main className="flex-1 py-6 px-4 space-y-4 max-w-3xl w-full mx-auto">
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-          <div>
-            <label
-              htmlFor="filtro-nome"
-              className="block text-sm font-semibold text-slate-800 mb-1.5"
-            >
+      <div className="mat-main mat-container">
+        <div className="mat-card">
+          <div className="mat-field">
+            <label htmlFor="filtro-nome" className="mat-label">
               Buscar material
             </label>
             <input
@@ -198,22 +164,19 @@ export function MateriaisListPage() {
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Nome ou descrição"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
+              className="mat-input"
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="filtro-categoria"
-              className="block text-sm font-semibold text-slate-800 mb-1.5"
-            >
+          <div className="mat-field">
+            <label htmlFor="filtro-categoria" className="mat-label">
               Categoria
             </label>
             <select
               id="filtro-categoria"
               value={categoriaFiltro}
               onChange={(e) => setCategoriaFiltro(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+              className="mat-select"
             >
               <option value="">Todas as categorias</option>
               {CATEGORIAS.map((item) => (
@@ -227,40 +190,35 @@ export function MateriaisListPage() {
           <button
             type="button"
             onClick={handleLimparFiltros}
-            className="w-full rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-medium py-2.5 transition-colors"
+            className="mat-btn-secondary"
           >
             Limpar filtros
           </button>
         </div>
 
         {feedback && (
-          <div
-            role="status"
-            className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-900"
-          >
-            {feedback}
+          <div role="status" className="mat-card">
+            <p>{feedback}</p>
           </div>
         )}
 
         {loading && (
-          <div
-            role="status"
-            className="rounded-xl bg-amber-50/95 border border-amber-200 px-4 py-3.5 text-amber-950"
-          >
-            <p className="text-sm font-semibold">Carregando materiais...</p>
+          <div role="status" className="mat-alert-error">
+            <p>
+              <strong>Carregando materiais...</strong>
+            </p>
           </div>
         )}
 
         {!loading && erro && (
-          <div
-            role="alert"
-            className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3.5 text-rose-950 space-y-1.5"
-          >
-            <p className="text-sm font-semibold">{erro}</p>
+          <div role="alert" className="mat-alert-error">
+            <p>
+              <strong>{erro}</strong>
+            </p>
             <button
               type="button"
               onClick={carregarMateriais}
-              className="text-sm font-semibold text-rose-700 underline hover:text-rose-800"
+              className="mat-btn-secondary"
             >
               Tentar novamente
             </button>
@@ -268,53 +226,40 @@ export function MateriaisListPage() {
         )}
 
         {!loading && !erro && materiais.length === 0 && (
-          <div className="rounded-xl bg-white border border-slate-200 p-6 text-center text-sm text-slate-600">
-            Nenhum material encontrado para os filtros selecionados.
+          <div className="mat-card">
+            <p>Nenhum material encontrado para os filtros selecionados.</p>
           </div>
         )}
 
         {!loading && !erro && materiais.length > 0 && (
-          <ul className="space-y-3">
+          <ul className="mat-list">
             {materiais.map((material) => (
-              <li
-                key={material.id}
-                className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <strong className="text-base font-semibold text-slate-900">
-                      {material.nome}
-                    </strong>
-                    <span className="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
-                      {material.categoria}
-                    </span>
+              <li key={material.id} className="mat-item">
+                <div>
+                  <div className="mat-actions">
+                    <strong>{material.nome}</strong>
+                    <span className="mat-badge">{material.categoria}</span>
                     {typeof material.ativo === "boolean" && (
-                      <span
-                        className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                          material.ativo
-                            ? "bg-slate-100 text-slate-700"
-                            : "bg-amber-100 text-amber-800"
-                        }`}
-                      >
+                      <span className="mat-badge">
                         {material.ativo ? "Ativo" : "Inativo"}
                       </span>
                     )}
                   </div>
-                  {material.descricao && (
-                    <p className="text-sm text-slate-600">{material.descricao}</p>
-                  )}
+                  {material.descricao && <p>{material.descricao}</p>}
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="mat-actions">
                   <Link
                     to={`/materiais/${material.id}`}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="mat-btn-secondary"
+                    style={{ width: "auto" }}
                   >
                     Detalhes
                   </Link>
                   <Link
                     to={`/materiais/${material.id}/editar`}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="mat-btn-secondary"
+                    style={{ width: "auto" }}
                   >
                     Editar
                   </Link>
@@ -322,7 +267,7 @@ export function MateriaisListPage() {
                     type="button"
                     disabled={excluindoId === material.id}
                     onClick={() => handleExcluir(material)}
-                    className="rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white px-3 py-1.5 text-sm font-medium transition-colors"
+                    className="mat-btn-danger"
                   >
                     {excluindoId === material.id ? "Excluindo..." : "Excluir"}
                   </button>
@@ -331,11 +276,7 @@ export function MateriaisListPage() {
             ))}
           </ul>
         )}
-      </main>
-
-      <footer className="py-5 px-4 text-center text-xs text-slate-400 border-t border-white/10">
-        Coleta Seletiva — projeto acadêmico
-      </footer>
+      </div>
     </div>
   );
 }
