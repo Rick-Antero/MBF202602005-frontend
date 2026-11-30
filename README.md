@@ -1,6 +1,8 @@
 # Coleta Seletiva — Front-end
 
-Aplicação web para consulta de pontos de coleta de recicláveis, materiais aceitos e solicitação de coleta. Consome a API REST do projeto [Coleta Seletiva API](https://github.com/lfernandonassau/MBF202602005).
+Aplicação web em desenvolvimento para consulta de pontos de coleta de recicláveis, materiais aceitos e solicitação de coleta. Consome a API REST do projeto [Coleta Seletiva API](https://github.com/lfernandonassau/MBF202602005).
+
+**Aplicação publicada:** https://mbf202602005-frontend.onrender.com
 
 ## Tecnologias
 
@@ -36,7 +38,7 @@ VITE_API_URL=http://localhost:8080
 |---|---|
 | `VITE_API_URL` | Endereço base da API do back-end |
 
-Em produção, configure essa variável no painel da plataforma de deploy, apontando para a URL pública da API.
+O arquivo `.env` não é versionado. Em produção, configure essa variável no painel da plataforma de deploy, apontando para a URL pública da API. O Vite grava o valor no momento do build, então é preciso publicar de novo depois de alterá-la.
 
 ## Scripts
 
@@ -47,6 +49,28 @@ Em produção, configure essa variável no painel da plataforma de deploy, apont
 | `npm run preview` | Abre a versão de produção localmente |
 | `npm test` | Roda a suíte de testes |
 | `npm run lint` | Roda o ESLint |
+
+## Como usar o sistema
+
+Acesse https://mbf202602005-frontend.onrender.com. O menu no topo dá acesso às telas. Os dados usados na demonstração são fictícios e vêm da API.
+
+### Início
+Apresenta o sistema e leva às demais telas pelo menu.
+
+### Pontos de coleta
+1. Clique em **Pontos de coleta** no menu.
+2. Use os filtros: **Buscar ponto** (nome ou endereço), **Material aceito**, **Bairro** e **Situação**. **Limpar filtros** volta à lista completa.
+3. Para cadastrar um novo ponto, clique em **Cadastrar ponto**, preencha o formulário e salve.
+
+### Materiais
+1. Clique em **Materiais** no menu.
+2. Use **Buscar por nome** e **Categoria** para filtrar o catálogo.
+3. Para cadastrar, clique em **Novo Material**, preencha o formulário e salve.
+
+### Carregamento e erros
+Enquanto os dados carregam, a tela mostra um aviso. Se a API não responder, aparece uma mensagem de erro com o botão **Tentar novamente**.
+
+> A listagem e o cadastro dependem da API estar no ar. Sem ela, as telas mostram a mensagem de erro de conexão.
 
 ## Estrutura do projeto
 
@@ -91,7 +115,8 @@ As rotas ficam em `src/routes/index.tsx`, todas dentro do layout compartilhado.
 | Caminho | Tela |
 |---|---|
 | `/` | Início |
-| `/exemplo/:id` | Exemplo de rota com parâmetro |
+| `/pontos-coleta` | Pontos de coleta |
+| `/materiais` | Catálogo de materiais |
 | `*` | Página 404 |
 
 Para adicionar uma tela, crie a página em `src/pages/`, registre a rota em `children` (antes da rota `*`) e inclua o link na lista `links` do `Layout`.
@@ -100,7 +125,7 @@ Para adicionar uma tela, crie a página em `src/pages/`, registre a rota em `chi
 
 - Estrutura semântica (`header`, `nav`, `main`, `footer`);
 - link "Pular para o conteúdo" para navegação por teclado;
-- foco visível em todos os elementos interativos;
+- foco visível na navegação por teclado;
 - campos com `label` associado e mensagens de erro anunciadas por leitores de tela (`role="alert"`);
 - layout adaptável a telas pequenas.
 
@@ -118,15 +143,27 @@ A suíte cobre:
 
 ## Deploy
 
-O projeto gera arquivos estáticos em `dist/` com `npm run build`. Em plataformas como Vercel ou Netlify:
+O front-end está publicado no Render como **Static Site**, em https://mbf202602005-frontend.onrender.com, e atualiza automaticamente a cada alteração na branch `main`.
 
-- **Comando de build:** `npm run build`
-- **Pasta de saída:** `dist`
+Configuração usada:
+
+- **Comando de build:** `npm install && npm run build`
+- **Pasta de publicação:** `dist`
 - **Variável de ambiente:** `VITE_API_URL` com a URL da API em produção
-- **Rotas do React Router:** configure o redirecionamento de todas as rotas para `index.html`, para que endereços como `/exemplo/5` funcionem ao recarregar a página.
+- **Rotas do React Router:** em *Redirects/Rewrites*, regra de `/*` para `/index.html` com ação *Rewrite*, para que endereços como `/materiais` funcionem ao recarregar a página.
 
 No back-end, a variável `CORS_ALLOWED_ORIGINS` precisa conter a URL do front publicado, sem barra no final.
 
+> O arquivo `vercel.json` na raiz só é usado se o projeto for publicado na Vercel. No Render, a regra de rotas é configurada no painel.
+
 ## Equipe
 
-Projeto acadêmico desenvolvido em grupo.
+Projeto acadêmico desenvolvido em grupo. Divisão de responsabilidades:
+
+| Integrante | Responsabilidade |
+|---|---|
+| Alice | Autenticação, perfis e sessão |
+| Matheus | Catálogo de materiais |
+| Ricardo | Pontos de coleta e materiais aceitos |
+| Victor | Solicitações de coleta |
+| João Pedro | Arquitetura do front-end, serviços, rotas, testes e deploy |
