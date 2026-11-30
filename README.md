@@ -4,6 +4,10 @@ Aplicação web em desenvolvimento para consulta de pontos de coleta de reciclá
 
 **Aplicação publicada:** https://mbf202602005-frontend.onrender.com
 
+**API (back-end):** https://coleta-seletiva-api.onrender.com
+
+> Os dois serviços usam o plano gratuito do Render. Depois de um tempo sem uso eles "dormem", e o primeiro acesso pode levar de 30 a 50 segundos.
+
 ## Tecnologias
 
 - React 19 + TypeScript
@@ -154,7 +158,9 @@ Configuração usada:
 
 No back-end, a variável `CORS_ALLOWED_ORIGINS` precisa conter a URL do front publicado, sem barra no final.
 
-> O arquivo `vercel.json` na raiz só é usado se o projeto for publicado na Vercel. No Render, a regra de rotas é configurada no painel.
+A API foi publicada no Render como **Web Service** (Docker), com banco PostgreSQL do próprio Render. O front aponta para ela pela variável `VITE_API_URL`.
+
+> O arquivo `vercel.json` na raiz é opcional e só é usado se o projeto for publicado na Vercel. No Render, a regra de rotas é configurada no painel.
 
 ## Equipe
 
