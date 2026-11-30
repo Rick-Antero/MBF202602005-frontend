@@ -1,7 +1,10 @@
 import { NavLink, Outlet } from "react-router-dom";
 
-// Cada integrante adiciona aqui o link da sua tela.
-const links = [{ to: "/", label: "Início" }];
+const links = [
+  { to: "/", label: "Início" },
+  { to: "/pontos-coleta", label: "Pontos de coleta" },
+  { to: "/materiais", label: "Materiais" },
+];
 
 export default function Layout() {
   return (
