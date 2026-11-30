@@ -9,6 +9,9 @@ import { MaterialFormPage } from "../pages/materiais/MaterialFormPage";
 import PontoColetaDetalhePage from "../pages/pontos/PontoColetaDetalhePage";
 import PontoColetaFormPage from "../pages/pontos/PontoColetaFormPage";
 import PontosColetaListPage from "../pages/pontos/PontosColetaListPage";
+import SolicitacoesListPage from "../pages/solicitacoes/SolicitacoesListPage";
+import SolicitacaoFormPage from "../pages/solicitacoes/SolicitacaoFormPage";
+import SolicitacaoDetalhePage from "../pages/solicitacoes/SolicitacaoDetalhePage";
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +27,9 @@ export const router = createBrowserRouter([
       { path: "materiais/novo", element: <MaterialFormPage /> },
       { path: "materiais/:id", element: <MaterialDetalhePage /> },
       { path: "materiais/:id/editar", element: <MaterialFormPage /> },
+      { path: "solicitacoes", element: <SolicitacoesListPage /> },
+      { path: "solicitacoes/nova", element: <SolicitacaoFormPage /> },
+      { path: "solicitacoes/:id", element: <SolicitacaoDetalhePage /> },
       { path: "exemplo/:id", element: <ExemploDetalhe /> },
       { path: "*", element: <NotFound /> },
     ],
