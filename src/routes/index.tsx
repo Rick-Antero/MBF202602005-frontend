@@ -1,8 +1,8 @@
 import { createBrowserRouter } from "react-router-dom";
 import Layout from "../components/Layout";
+import ExemploDetalhe from "../pages/ExemploDetalhe";
 import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
-import ExemploDetalhe from "../pages/ExemploDetalhe";
 import { MateriaisListPage } from "../pages/materiais/MateriaisListPage";
 import { MaterialDetalhePage } from "../pages/materiais/MaterialDetalhePage";
 import { MaterialFormPage } from "../pages/materiais/MaterialFormPage";
@@ -16,6 +16,9 @@ import {
   GuestRoute,
   ProtectedRoute,
 } from "../components/ProtectedRoute";
+import SolicitacoesListPage from "../pages/solicitacoes/SolicitacoesListPage";
+import SolicitacaoFormPage from "../pages/solicitacoes/SolicitacaoFormPage";
+import SolicitacaoDetalhePage from "../pages/solicitacoes/SolicitacaoDetalhePage";
 
 export const router = createBrowserRouter([
   {
@@ -56,6 +59,18 @@ export const router = createBrowserRouter([
       {
         path: "materiais/:id/editar",
         element: <AdminRoute><MaterialFormPage /></AdminRoute>,
+      },
+      {
+        path: "solicitacoes",
+        element: <ProtectedRoute><SolicitacoesListPage /></ProtectedRoute>,
+      },
+      {
+        path: "solicitacoes/nova",
+        element: <ProtectedRoute><SolicitacaoFormPage /></ProtectedRoute>,
+      },
+      {
+        path: "solicitacoes/:id",
+        element: <ProtectedRoute><SolicitacaoDetalhePage /></ProtectedRoute>,
       },
       { path: "exemplo/:id", element: <ExemploDetalhe /> },
       { path: "*", element: <NotFound /> },

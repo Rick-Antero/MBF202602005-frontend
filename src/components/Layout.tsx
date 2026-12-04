@@ -5,6 +5,7 @@ const links = [
   { to: "/", label: "Início" },
   { to: "/pontos-coleta", label: "Pontos de coleta" },
   { to: "/materiais", label: "Materiais" },
+  { to: "/solicitacoes", label: "Solicitações de coleta" },
 ];
 
 export default function Layout() {
