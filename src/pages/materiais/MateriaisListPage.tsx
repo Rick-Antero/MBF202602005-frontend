@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { clearSessionAfterUnauthorized } from "../../services/apiClient";
+import "./materiais.css";
 
 export interface Material {
   id: number | string;
@@ -21,6 +24,8 @@ function getAuthHeaders(): HeadersInit {
 }
 
 export function MateriaisListPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [busca, setBusca] = useState("");
   const [categoriaFiltro, setCategoriaFiltro] = useState("");
@@ -46,6 +51,7 @@ export function MateriaisListPage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         throw new Error(`Erro ao carregar materiais (HTTP ${response.status}).`);
       }
 
@@ -92,6 +98,7 @@ export function MateriaisListPage() {
       );
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         throw new Error(`Erro ao excluir material (HTTP ${response.status}).`);
       }
 
@@ -109,13 +116,13 @@ export function MateriaisListPage() {
   }
 
   return (
-    <section aria-labelledby="titulo-materiais">
-      <header>
+    <section className="materiais-page materiais-page--list" aria-labelledby="titulo-materiais">
+      <header className="materiais-page__header">
         <h1 id="titulo-materiais">Catálogo de Materiais</h1>
-        <Link to="/materiais/novo">Novo Material</Link>
+        {isAdmin && <Link to="/materiais/novo">Novo Material</Link>}
       </header>
 
-      <div>
+      <div className="materiais-filters">
         <label htmlFor="filtro-nome">Buscar por nome</label>
         <input
           id="filtro-nome"
@@ -142,19 +149,19 @@ export function MateriaisListPage() {
       </div>
 
       {feedback && (
-        <div role="status">
+        <div className="materiais-alert materiais-alert--success" role="status">
           <p>{feedback}</p>
         </div>
       )}
 
       {loading && (
-        <div role="status">
+        <div className="materiais-state" role="status">
           <p>Carregando materiais...</p>
         </div>
       )}
 
       {!loading && erro && (
-        <div role="alert">
+        <div className="materiais-alert materiais-alert--error" role="alert">
           <p>{erro}</p>
           <button type="button" onClick={carregarMateriais}>
             Tentar novamente
@@ -163,30 +170,30 @@ export function MateriaisListPage() {
       )}
 
       {!loading && !erro && materiais.length === 0 && (
-        <div>
+        <div className="materiais-empty">
           <p>Nenhum material encontrado.</p>
         </div>
       )}
 
       {!loading && !erro && materiais.length > 0 && (
-        <ul>
+        <ul className="materiais-grid">
           {materiais.map((material) => (
-            <li key={material.id}>
-              <div>
+            <li className="material-card" key={material.id}>
+              <div className="material-card__content">
                 <strong>{material.nome}</strong> — <span>{material.categoria}</span>
                 {material.descricao && <p>{material.descricao}</p>}
               </div>
 
-              <div>
+              <div className="material-card__actions">
                 <Link to={`/materiais/${material.id}`}>Detalhes</Link>
-                <Link to={`/materiais/${material.id}/editar`}>Editar</Link>
-                <button
+                {isAdmin && <Link to={`/materiais/${material.id}/editar`}>Editar</Link>}
+                {isAdmin && <button
                   type="button"
                   disabled={excluindoId === material.id}
                   onClick={() => handleExcluir(material)}
                 >
                   {excluindoId === material.id ? "Excluindo..." : "Excluir"}
-                </button>
+                </button>}
               </div>
             </li>
           ))}

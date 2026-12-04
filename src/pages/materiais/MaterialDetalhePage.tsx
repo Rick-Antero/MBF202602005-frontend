@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { clearSessionAfterUnauthorized } from "../../services/apiClient";
+import "./materiais.css";
 
 export interface MaterialDetalhe {
   id: number | string;
@@ -21,6 +24,8 @@ function getAuthHeaders(): HeadersInit {
 }
 
 export function MaterialDetalhePage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -45,6 +50,7 @@ export function MaterialDetalhePage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status === 404) {
           throw new Error("Material não encontrado.");
         }
@@ -91,6 +97,7 @@ export function MaterialDetalhePage() {
       );
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         throw new Error(`Erro ao excluir material (HTTP ${response.status}).`);
       }
 
@@ -106,20 +113,20 @@ export function MaterialDetalhePage() {
   }
 
   return (
-    <section aria-labelledby="titulo-detalhe-material">
-      <header>
+    <section className="materiais-page materiais-page--detail" aria-labelledby="titulo-detalhe-material">
+      <header className="materiais-page__header">
         <Link to="/materiais">Voltar para a listagem</Link>
         <h1 id="titulo-detalhe-material">Detalhes do Material</h1>
       </header>
 
       {loading && (
-        <div role="status">
+        <div className="materiais-state" role="status">
           <p>Carregando detalhes do material...</p>
         </div>
       )}
 
       {!loading && erro && (
-        <div role="alert">
+        <div className="materiais-alert materiais-alert--error" role="alert">
           <p>{erro}</p>
           <button type="button" onClick={carregarDetalhe}>
             Tentar novamente
@@ -128,10 +135,10 @@ export function MaterialDetalhePage() {
       )}
 
       {!loading && !erro && material && (
-        <article>
+        <article className="material-detail-card">
           <h2>{material.nome}</h2>
 
-          <dl>
+          <dl className="material-details">
             <div>
               <dt>Categoria</dt>
               <dd>{material.categoria}</dd>
@@ -150,7 +157,7 @@ export function MaterialDetalhePage() {
             )}
           </dl>
 
-          <div>
+          {isAdmin && <div className="material-card__actions">
             <Link to={`/materiais/${material.id}/editar`}>Editar</Link>
             <button
               type="button"
@@ -159,7 +166,7 @@ export function MaterialDetalhePage() {
             >
               {excluindo ? "Excluindo..." : "Excluir"}
             </button>
-          </div>
+          </div>}
         </article>
       )}
     </section>

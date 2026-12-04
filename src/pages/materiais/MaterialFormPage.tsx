@@ -1,5 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { clearSessionAfterUnauthorized } from "../../services/apiClient";
+import "./materiais.css";
 
 export interface MaterialPayload {
   nome: string;
@@ -58,6 +60,7 @@ export function MaterialFormPage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status === 404) {
           throw new Error("Material não encontrado para edição.");
         }
@@ -122,6 +125,7 @@ export function MaterialFormPage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         throw new Error(
           `Erro ao ${isEdicao ? "atualizar" : "cadastrar"} material (HTTP ${response.status}).`
         );
@@ -139,8 +143,8 @@ export function MaterialFormPage() {
   }
 
   return (
-    <section aria-labelledby="titulo-form-material">
-      <header>
+    <section className="materiais-page materiais-page--form" aria-labelledby="titulo-form-material">
+      <header className="materiais-page__header">
         <Link to="/materiais">Voltar para a listagem</Link>
         <h1 id="titulo-form-material">
           {isEdicao ? "Editar Material" : "Novo Material"}
@@ -148,13 +152,13 @@ export function MaterialFormPage() {
       </header>
 
       {carregandoDados && (
-        <div role="status">
+        <div className="materiais-state" role="status">
           <p>Carregando dados do material...</p>
         </div>
       )}
 
       {!carregandoDados && erro && (
-        <div role="alert">
+        <div className="materiais-alert materiais-alert--error" role="alert">
           <p>{erro}</p>
           {isEdicao && !nome && (
             <button type="button" onClick={carregarMaterialParaEdicao}>
@@ -165,8 +169,8 @@ export function MaterialFormPage() {
       )}
 
       {!carregandoDados && (
-        <form onSubmit={handleSubmit}>
-          <div>
+        <form className="material-form" onSubmit={handleSubmit}>
+          <div className="material-form__field">
             <label htmlFor="material-nome">Nome</label>
             <input
               id="material-nome"
@@ -179,7 +183,7 @@ export function MaterialFormPage() {
             />
           </div>
 
-          <div>
+          <div className="material-form__field">
             <label htmlFor="material-categoria">Categoria</label>
             <select
               id="material-categoria"
@@ -194,7 +198,7 @@ export function MaterialFormPage() {
             </select>
           </div>
 
-          <div>
+          <div className="material-form__field">
             <label htmlFor="material-descricao">Descrição</label>
             <textarea
               id="material-descricao"
@@ -206,7 +210,7 @@ export function MaterialFormPage() {
             />
           </div>
 
-          <div>
+          <div className="material-form__field material-form__field--checkbox">
             <label htmlFor="material-ativo">
               <input
                 id="material-ativo"
@@ -218,7 +222,7 @@ export function MaterialFormPage() {
             </label>
           </div>
 
-          <div>
+          <div className="material-form__actions">
             <button type="submit" disabled={salvando}>
               {salvando
                 ? "Salvando..."
