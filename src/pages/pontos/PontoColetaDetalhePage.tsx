@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import {
   buscarPontoColeta,
   desvincularMaterialAceito,
@@ -20,6 +21,8 @@ function mensagemErro(erro: unknown, alternativa: string): string {
 }
 
 export default function PontoColetaDetalhePage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -186,7 +189,7 @@ export default function PontoColetaDetalhePage() {
               <h1 id="titulo-detalhe-ponto">{ponto.nome}</h1>
               <p className="ponto-intro">{ponto.bairro.nome}, {ponto.bairro.cidade}</p>
             </div>
-            <div className="ponto-header-actions">
+            {isAdmin && <div className="ponto-header-actions">
               <Link className="ponto-button ponto-button--secondary" to={`/pontos-coleta/${ponto.id}/editar`}>
                 Editar
               </Link>
@@ -198,7 +201,7 @@ export default function PontoColetaDetalhePage() {
               >
                 {excluindo ? "Excluindo…" : "Excluir"}
               </button>
-            </div>
+            </div>}
           </header>
 
           <div className="ponto-detail-grid">
@@ -245,21 +248,21 @@ export default function PontoColetaDetalhePage() {
                             ? `Até ${item.capacidadeKg} kg`
                             : "Capacidade não informada"}
                         </small>
-                        <button
+                        {isAdmin && <button
                           className="ponto-button ponto-button--danger"
                           type="button"
                           disabled={alterandoMaterialId === String(item.material.id)}
                           onClick={() => handleDesvincular(item)}
                         >
                           {alterandoMaterialId === String(item.material.id) ? "Removendo…" : "Desvincular"}
-                        </button>
+                        </button>}
                       </div>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <form className="ponto-material-form" onSubmit={handleVincular}>
+              {isAdmin && <form className="ponto-material-form" onSubmit={handleVincular}>
                 <h3>Adicionar material aceito</h3>
                 {catalogo.length === 0 ? (
                   <p className="ponto-muted">
@@ -312,7 +315,7 @@ export default function PontoColetaDetalhePage() {
                     </button>
                   </>
                 )}
-              </form>
+              </form>}
             </article>
           </div>
         </>

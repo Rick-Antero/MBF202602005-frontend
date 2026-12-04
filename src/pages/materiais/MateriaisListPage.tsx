@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { clearSessionAfterUnauthorized } from "../../services/apiClient";
 
 export interface Material {
   id: number | string;
@@ -30,6 +32,8 @@ function getAuthHeaders(): HeadersInit {
 }
 
 export function MateriaisListPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [busca, setBusca] = useState("");
   const [categoriaFiltro, setCategoriaFiltro] = useState("");
@@ -55,6 +59,7 @@ export function MateriaisListPage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status >= 500) {
           throw new Error("Não foi possível conectar ao servidor");
         }
@@ -113,6 +118,7 @@ export function MateriaisListPage() {
       );
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status === 409) {
           throw new Error(
             "Este material está vinculado a pontos de coleta ou solicitações e não pode ser excluído."
@@ -146,9 +152,9 @@ export function MateriaisListPage() {
             Consulte os materiais cadastrados, filtre por categoria e gerencie os itens
             disponíveis para coleta seletiva.
           </p>
-          <Link to="/materiais/novo" className="mat-btn-primary">
+          {isAdmin && <Link to="/materiais/novo" className="mat-btn-primary">
             Cadastrar material
-          </Link>
+          </Link>}
         </div>
       </section>
 
@@ -256,21 +262,21 @@ export function MateriaisListPage() {
                   >
                     Detalhes
                   </Link>
-                  <Link
+                  {isAdmin && <Link
                     to={`/materiais/${material.id}/editar`}
                     className="mat-btn-secondary"
                     style={{ width: "auto" }}
                   >
                     Editar
-                  </Link>
-                  <button
+                  </Link>}
+                  {isAdmin && <button
                     type="button"
                     disabled={excluindoId === material.id}
                     onClick={() => handleExcluir(material)}
                     className="mat-btn-danger"
                   >
                     {excluindoId === material.id ? "Excluindo..." : "Excluir"}
-                  </button>
+                  </button>}
                 </div>
               </li>
             ))}

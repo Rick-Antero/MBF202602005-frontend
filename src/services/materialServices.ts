@@ -4,6 +4,7 @@ import type {
   MaterialResponse,
   PageResponse,
 } from "../types/material";
+import { clearSessionAfterUnauthorized } from "./apiClient";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8080";
@@ -42,6 +43,7 @@ export async function listarMateriais(
   });
 
   if (!response.ok) {
+    clearSessionAfterUnauthorized(response.status);
     throw new Error(`Erro ao listar materiais (HTTP ${response.status}).`);
   }
 
@@ -56,6 +58,7 @@ export async function buscarMaterialPorId(
   });
 
   if (!response.ok) {
+    clearSessionAfterUnauthorized(response.status);
     if (response.status === 404) {
       throw new Error("Material não encontrado.");
     }
@@ -75,6 +78,7 @@ export async function criarMaterial(
   });
 
   if (!response.ok) {
+    clearSessionAfterUnauthorized(response.status);
     throw new Error(`Erro ao cadastrar material (HTTP ${response.status}).`);
   }
 
@@ -92,6 +96,7 @@ export async function atualizarMaterial(
   });
 
   if (!response.ok) {
+    clearSessionAfterUnauthorized(response.status);
     throw new Error(`Erro ao atualizar material (HTTP ${response.status}).`);
   }
 
@@ -105,6 +110,7 @@ export async function excluirMaterial(id: number | string): Promise<void> {
   });
 
   if (!response.ok) {
+    clearSessionAfterUnauthorized(response.status);
     throw new Error(`Erro ao excluir material (HTTP ${response.status}).`);
   }
 }

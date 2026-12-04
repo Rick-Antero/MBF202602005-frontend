@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { clearSessionAfterUnauthorized } from "../../services/apiClient";
 
 export interface MaterialDetalhe {
   id: number | string;
@@ -21,6 +23,8 @@ function getAuthHeaders(): HeadersInit {
 }
 
 export function MaterialDetalhePage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -45,6 +49,7 @@ export function MaterialDetalhePage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status === 404) {
           throw new Error("Material não encontrado.");
         }
@@ -98,6 +103,7 @@ export function MaterialDetalhePage() {
       );
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status === 409) {
           throw new Error(
             "Este material está vinculado a pontos de coleta ou solicitações e não pode ser excluído."
@@ -181,7 +187,7 @@ export function MaterialDetalhePage() {
               </div>
             </dl>
 
-            <div className="mat-actions">
+            {isAdmin && <div className="mat-actions">
               <Link
                 to={`/materiais/${material.id}/editar`}
                 className="mat-btn-primary"
@@ -196,7 +202,7 @@ export function MaterialDetalhePage() {
               >
                 {excluindo ? "Excluindo..." : "Excluir"}
               </button>
-            </div>
+            </div>}
           </article>
         )}
       </div>

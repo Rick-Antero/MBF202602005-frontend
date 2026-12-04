@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import {
   excluirPontoColeta,
   listarBairrosParaFiltro,
@@ -23,6 +24,8 @@ function mensagemErro(erro: unknown, alternativa: string): string {
 }
 
 export default function PontosColetaListPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const location = useLocation();
   const feedbackInicial = (location.state as RouteState | null)?.feedback;
   const [pagina, setPagina] = useState<PontoColetaPage | null>(null);
@@ -132,9 +135,11 @@ export default function PontosColetaListPage() {
             mais adequado para você.
           </p>
         </div>
-        <Link className="ponto-button ponto-button--primary" to="/pontos-coleta/novo">
-          Cadastrar ponto
-        </Link>
+        {isAdmin && (
+          <Link className="ponto-button ponto-button--primary" to="/pontos-coleta/novo">
+            Cadastrar ponto
+          </Link>
+        )}
       </header>
 
       {feedback && (
@@ -267,14 +272,14 @@ export default function PontosColetaListPage() {
                 )}
                 <div className="ponto-card__actions">
                   <Link to={`/pontos-coleta/${ponto.id}`}>Detalhes</Link>
-                  <Link to={`/pontos-coleta/${ponto.id}/editar`}>Editar</Link>
-                  <button
+                  {isAdmin && <Link to={`/pontos-coleta/${ponto.id}/editar`}>Editar</Link>}
+                  {isAdmin && <button
                     type="button"
                     disabled={excluindoId === ponto.id}
                     onClick={() => handleExcluir(ponto)}
                   >
                     {excluindoId === ponto.id ? "Excluindo…" : "Excluir"}
-                  </button>
+                  </button>}
                 </div>
               </li>
             ))}

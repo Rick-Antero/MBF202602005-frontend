@@ -1,6 +1,14 @@
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 export const TOKEN_KEY = "token";
+export const SESSION_EXPIRED_EVENT = "auth:session-expired";
+
+export function clearSessionAfterUnauthorized(status: number) {
+  if (status !== 401) return;
+
+  localStorage.removeItem(TOKEN_KEY);
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
 
 export interface FieldError {
   field: string;
@@ -39,6 +47,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+    clearSessionAfterUnauthorized(res.status);
     throw new ApiError(res.status, body.message ?? "Erro inesperado", body.fieldErrors);
   }
 
