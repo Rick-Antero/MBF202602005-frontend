@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { clearSessionAfterUnauthorized } from "../../services/apiClient";
-import "./materiais.css";
 
 export interface MaterialDetalhe {
   id: number | string;
@@ -54,6 +53,9 @@ export function MaterialDetalhePage() {
         if (response.status === 404) {
           throw new Error("Material não encontrado.");
         }
+        if (response.status >= 500) {
+          throw new Error("Não foi possível conectar ao servidor");
+        }
         throw new Error(
           `Erro ao carregar detalhes do material (HTTP ${response.status}).`
         );
@@ -62,11 +64,15 @@ export function MaterialDetalhePage() {
       const data: MaterialDetalhe = await response.json();
       setMaterial(data);
     } catch (err) {
-      setErro(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível carregar os detalhes do material."
-      );
+      if (err instanceof TypeError) {
+        setErro("Não foi possível conectar ao servidor");
+      } else {
+        setErro(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível conectar ao servidor"
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -98,6 +104,11 @@ export function MaterialDetalhePage() {
 
       if (!response.ok) {
         clearSessionAfterUnauthorized(response.status);
+        if (response.status === 409) {
+          throw new Error(
+            "Este material está vinculado a pontos de coleta ou solicitações e não pode ser excluído."
+          );
+        }
         throw new Error(`Erro ao excluir material (HTTP ${response.status}).`);
       }
 
@@ -113,63 +124,89 @@ export function MaterialDetalhePage() {
   }
 
   return (
-    <section className="materiais-page materiais-page--detail" aria-labelledby="titulo-detalhe-material">
-      <header className="materiais-page__header">
-        <Link to="/materiais">Voltar para a listagem</Link>
-        <h1 id="titulo-detalhe-material">Detalhes do Material</h1>
-      </header>
-
-      {loading && (
-        <div className="materiais-state" role="status">
-          <p>Carregando detalhes do material...</p>
+    <div className="mat-page">
+      <section aria-labelledby="titulo-detalhe-material" className="mat-hero">
+        <div className="mat-container">
+          <Link to="/materiais" className="mat-back-link">
+            ← Voltar para a listagem
+          </Link>
+          <p className="mat-eyebrow">Consulta do catálogo</p>
+          <h1 id="titulo-detalhe-material" className="mat-title">
+            Detalhes do material
+          </h1>
         </div>
-      )}
+      </section>
 
-      {!loading && erro && (
-        <div className="materiais-alert materiais-alert--error" role="alert">
-          <p>{erro}</p>
-          <button type="button" onClick={carregarDetalhe}>
-            Tentar novamente
-          </button>
-        </div>
-      )}
+      <div className="mat-main mat-container">
+        {loading && (
+          <div role="status" className="mat-alert-error">
+            <p>
+              <strong>Carregando detalhes do material...</strong>
+            </p>
+          </div>
+        )}
 
-      {!loading && !erro && material && (
-        <article className="material-detail-card">
-          <h2>{material.nome}</h2>
-
-          <dl className="material-details">
-            <div>
-              <dt>Categoria</dt>
-              <dd>{material.categoria}</dd>
-            </div>
-
-            <div>
-              <dt>Descrição</dt>
-              <dd>{material.descricao || "Sem descrição informada."}</dd>
-            </div>
-
-            {typeof material.ativo === "boolean" && (
-              <div>
-                <dt>Status</dt>
-                <dd>{material.ativo ? "Ativo" : "Inativo"}</dd>
-              </div>
-            )}
-          </dl>
-
-          {isAdmin && <div className="material-card__actions">
-            <Link to={`/materiais/${material.id}/editar`}>Editar</Link>
+        {!loading && erro && (
+          <div role="alert" className="mat-alert-error">
+            <p>
+              <strong>{erro}</strong>
+            </p>
             <button
               type="button"
-              disabled={excluindo}
-              onClick={handleExcluir}
+              onClick={carregarDetalhe}
+              className="mat-btn-secondary"
             >
-              {excluindo ? "Excluindo..." : "Excluir"}
+              Tentar novamente
             </button>
-          </div>}
-        </article>
-      )}
-    </section>
+          </div>
+        )}
+
+        {!loading && !erro && material && (
+          <article className="mat-card">
+            <div>
+              <h2>{material.nome}</h2>
+              <span className="mat-badge">{material.categoria}</span>
+            </div>
+
+            <dl className="mat-field">
+              <div className="mat-field">
+                <dt className="mat-label">Categoria</dt>
+                <dd>{material.categoria}</dd>
+              </div>
+
+              {typeof material.ativo === "boolean" && (
+                <div className="mat-field">
+                  <dt className="mat-label">Situação</dt>
+                  <dd>{material.ativo ? "Ativo" : "Inativo"}</dd>
+                </div>
+              )}
+
+              <div className="mat-field">
+                <dt className="mat-label">Descrição</dt>
+                <dd>{material.descricao || "Sem descrição informada."}</dd>
+              </div>
+            </dl>
+
+            {isAdmin && <div className="mat-actions">
+              <Link
+                to={`/materiais/${material.id}/editar`}
+                className="mat-btn-primary"
+              >
+                Editar
+              </Link>
+              <button
+                type="button"
+                disabled={excluindo}
+                onClick={handleExcluir}
+                className="mat-btn-danger"
+              >
+                {excluindo ? "Excluindo..." : "Excluir"}
+              </button>
+            </div>}
+          </article>
+        )}
+      </div>
+    </div>
   );
 }
 

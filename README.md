@@ -54,6 +54,12 @@ VITE_API_URL=http://localhost:8080
 
 Em produção, configure `VITE_API_URL` na plataforma de deploy com a URL pública da API. O back-end deve permitir a origem do site na configuração de CORS.
 
+**Aplicação publicada:** https://mbf202602005-frontend.onrender.com
+
+**API:** https://coleta-seletiva-api.onrender.com
+
+Os serviços usam o plano gratuito do Render e podem levar de 30 a 50 segundos para responder após um período sem uso.
+
 ## Rotas principais
 
 | Caminho | Acesso | Tela |
@@ -109,3 +115,10 @@ npm run build
 ## Deploy
 
 O comando `npm run build` gera a pasta `dist/`. Configure a plataforma para servir essa pasta e redirecionar as rotas do React Router para `index.html`, para permitir recarregar páginas como `/pontos-coleta/1`. Defina `VITE_API_URL` para a URL pública da API e configure o CORS do back-end para aceitar a origem publicada do front.
+
+### Publicação no Render
+
+Aplicação: https://mbf202602005-frontend.onrender.com
+API: https://coleta-seletiva-api.onrender.com
+
+O front-end é publicado como Static Site, com build `npm install && npm run build` e pasta `dist`. Configure `VITE_API_URL` com a URL da API e uma regra de rewrite de `/*` para `/index.html` para permitir recarregar as rotas. No back-end, `CORS_ALLOWED_ORIGINS` deve conter a URL publicada do front. Os serviços gratuitos do Render podem levar de 30 a 50 segundos para responder após um período sem uso.

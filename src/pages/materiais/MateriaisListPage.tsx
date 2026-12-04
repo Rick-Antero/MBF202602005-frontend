@@ -2,18 +2,26 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { clearSessionAfterUnauthorized } from "../../services/apiClient";
-import "./materiais.css";
 
 export interface Material {
   id: number | string;
   nome: string;
   categoria: string;
-  descricao?: string;
+  descricao?: string | null;
   ativo?: boolean;
 }
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+
+const CATEGORIAS = [
+  { value: "PLÁSTICO", label: "Plástico" },
+  { value: "PAPEL", label: "Papel" },
+  { value: "VIDRO", label: "Vidro" },
+  { value: "METAL", label: "Metal" },
+  { value: "ORGÂNICO", label: "Orgânico" },
+  { value: "ELETRÔNICO", label: "Eletrônico" },
+];
 
 function getAuthHeaders(): HeadersInit {
   const token = localStorage.getItem("token");
@@ -52,6 +60,9 @@ export function MateriaisListPage() {
 
       if (!response.ok) {
         clearSessionAfterUnauthorized(response.status);
+        if (response.status >= 500) {
+          throw new Error("Não foi possível conectar ao servidor");
+        }
         throw new Error(`Erro ao carregar materiais (HTTP ${response.status}).`);
       }
 
@@ -64,11 +75,15 @@ export function MateriaisListPage() {
 
       setMateriais(lista);
     } catch (err) {
-      setErro(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível carregar os materiais."
-      );
+      if (err instanceof TypeError) {
+        setErro("Não foi possível conectar ao servidor");
+      } else {
+        setErro(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível conectar ao servidor"
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -77,6 +92,11 @@ export function MateriaisListPage() {
   useEffect(() => {
     carregarMateriais();
   }, [carregarMateriais]);
+
+  function handleLimparFiltros() {
+    setBusca("");
+    setCategoriaFiltro("");
+  }
 
   async function handleExcluir(material: Material) {
     const confirmou = window.confirm(
@@ -99,6 +119,11 @@ export function MateriaisListPage() {
 
       if (!response.ok) {
         clearSessionAfterUnauthorized(response.status);
+        if (response.status === 409) {
+          throw new Error(
+            "Este material está vinculado a pontos de coleta ou solicitações e não pode ser excluído."
+          );
+        }
         throw new Error(`Erro ao excluir material (HTTP ${response.status}).`);
       }
 
@@ -116,90 +141,149 @@ export function MateriaisListPage() {
   }
 
   return (
-    <section className="materiais-page materiais-page--list" aria-labelledby="titulo-materiais">
-      <header className="materiais-page__header">
-        <h1 id="titulo-materiais">Catálogo de Materiais</h1>
-        {isAdmin && <Link to="/materiais/novo">Novo Material</Link>}
-      </header>
-
-      <div className="materiais-filters">
-        <label htmlFor="filtro-nome">Buscar por nome</label>
-        <input
-          id="filtro-nome"
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Ex.: Papelão, Alumínio, PET..."
-        />
-
-        <label htmlFor="filtro-categoria">Categoria</label>
-<select
-  id="filtro-categoria"
-  value={categoriaFiltro}
-  onChange={(e) => setCategoriaFiltro(e.target.value)}
->
-  <option value="">Todas</option>
-  <option value="PLÁSTICO">Plástico</option>
-  <option value="PAPEL">Papel</option>
-  <option value="VIDRO">Vidro</option>
-  <option value="METAL">Metal</option>
-  <option value="ORGÂNICO">Orgânico</option>
-  <option value="ELETRÔNICO">Eletrônico</option>
-</select>
-      </div>
-
-      {feedback && (
-        <div className="materiais-alert materiais-alert--success" role="status">
-          <p>{feedback}</p>
+    <div className="mat-page">
+      <section aria-labelledby="titulo-materiais" className="mat-hero">
+        <div className="mat-container">
+          <p className="mat-eyebrow">Catálogo e destinação correta</p>
+          <h1 id="titulo-materiais" className="mat-title">
+            Materiais
+          </h1>
+          <p className="mat-subtitle">
+            Consulte os materiais cadastrados, filtre por categoria e gerencie os itens
+            disponíveis para coleta seletiva.
+          </p>
+          {isAdmin && <Link to="/materiais/novo" className="mat-btn-primary">
+            Cadastrar material
+          </Link>}
         </div>
-      )}
+      </section>
 
-      {loading && (
-        <div className="materiais-state" role="status">
-          <p>Carregando materiais...</p>
-        </div>
-      )}
+      <div className="mat-main mat-container">
+        <div className="mat-card">
+          <div className="mat-field">
+            <label htmlFor="filtro-nome" className="mat-label">
+              Buscar material
+            </label>
+            <input
+              id="filtro-nome"
+              type="search"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Nome ou descrição"
+              className="mat-input"
+            />
+          </div>
 
-      {!loading && erro && (
-        <div className="materiais-alert materiais-alert--error" role="alert">
-          <p>{erro}</p>
-          <button type="button" onClick={carregarMateriais}>
-            Tentar novamente
+          <div className="mat-field">
+            <label htmlFor="filtro-categoria" className="mat-label">
+              Categoria
+            </label>
+            <select
+              id="filtro-categoria"
+              value={categoriaFiltro}
+              onChange={(e) => setCategoriaFiltro(e.target.value)}
+              className="mat-select"
+            >
+              <option value="">Todas as categorias</option>
+              {CATEGORIAS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLimparFiltros}
+            className="mat-btn-secondary"
+          >
+            Limpar filtros
           </button>
         </div>
-      )}
 
-      {!loading && !erro && materiais.length === 0 && (
-        <div className="materiais-empty">
-          <p>Nenhum material encontrado.</p>
-        </div>
-      )}
+        {feedback && (
+          <div role="status" className="mat-card">
+            <p>{feedback}</p>
+          </div>
+        )}
 
-      {!loading && !erro && materiais.length > 0 && (
-        <ul className="materiais-grid">
-          {materiais.map((material) => (
-            <li className="material-card" key={material.id}>
-              <div className="material-card__content">
-                <strong>{material.nome}</strong> — <span>{material.categoria}</span>
-                {material.descricao && <p>{material.descricao}</p>}
-              </div>
+        {loading && (
+          <div role="status" className="mat-alert-error">
+            <p>
+              <strong>Carregando materiais...</strong>
+            </p>
+          </div>
+        )}
 
-              <div className="material-card__actions">
-                <Link to={`/materiais/${material.id}`}>Detalhes</Link>
-                {isAdmin && <Link to={`/materiais/${material.id}/editar`}>Editar</Link>}
-                {isAdmin && <button
-                  type="button"
-                  disabled={excluindoId === material.id}
-                  onClick={() => handleExcluir(material)}
-                >
-                  {excluindoId === material.id ? "Excluindo..." : "Excluir"}
-                </button>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+        {!loading && erro && (
+          <div role="alert" className="mat-alert-error">
+            <p>
+              <strong>{erro}</strong>
+            </p>
+            <button
+              type="button"
+              onClick={carregarMateriais}
+              className="mat-btn-secondary"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {!loading && !erro && materiais.length === 0 && (
+          <div className="mat-card">
+            <p>Nenhum material encontrado para os filtros selecionados.</p>
+          </div>
+        )}
+
+        {!loading && !erro && materiais.length > 0 && (
+          <ul className="mat-list">
+            {materiais.map((material) => (
+              <li key={material.id} className="mat-item">
+                <div>
+                  <div className="mat-actions">
+                    <strong>{material.nome}</strong>
+                    <span className="mat-badge">{material.categoria}</span>
+                    {typeof material.ativo === "boolean" && (
+                      <span className="mat-badge">
+                        {material.ativo ? "Ativo" : "Inativo"}
+                      </span>
+                    )}
+                  </div>
+                  {material.descricao && <p>{material.descricao}</p>}
+                </div>
+
+                <div className="mat-actions">
+                  <Link
+                    to={`/materiais/${material.id}`}
+                    className="mat-btn-secondary"
+                    style={{ width: "auto" }}
+                  >
+                    Detalhes
+                  </Link>
+                  {isAdmin && <Link
+                    to={`/materiais/${material.id}/editar`}
+                    className="mat-btn-secondary"
+                    style={{ width: "auto" }}
+                  >
+                    Editar
+                  </Link>}
+                  {isAdmin && <button
+                    type="button"
+                    disabled={excluindoId === material.id}
+                    onClick={() => handleExcluir(material)}
+                    className="mat-btn-danger"
+                  >
+                    {excluindoId === material.id ? "Excluindo..." : "Excluir"}
+                  </button>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }
 

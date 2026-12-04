@@ -1,7 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { clearSessionAfterUnauthorized } from "../../services/apiClient";
-import "./materiais.css";
 
 export interface MaterialPayload {
   nome: string;
@@ -64,6 +63,9 @@ export function MaterialFormPage() {
         if (response.status === 404) {
           throw new Error("Material não encontrado para edição.");
         }
+        if (response.status >= 500) {
+          throw new Error("Não foi possível conectar ao servidor");
+        }
         throw new Error(
           `Erro ao carregar material (HTTP ${response.status}).`
         );
@@ -75,11 +77,15 @@ export function MaterialFormPage() {
       setDescricao(data.descricao ?? "");
       setAtivo(typeof data.ativo === "boolean" ? data.ativo : true);
     } catch (err) {
-      setErro(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível carregar os dados do material."
-      );
+      if (err instanceof TypeError) {
+        setErro("Não foi possível conectar ao servidor");
+      } else {
+        setErro(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível carregar os dados do material."
+        );
+      }
     } finally {
       setCarregandoDados(false);
     }
@@ -126,6 +132,9 @@ export function MaterialFormPage() {
 
       if (!response.ok) {
         clearSessionAfterUnauthorized(response.status);
+        if (response.status >= 500) {
+          throw new Error("Não foi possível conectar ao servidor");
+        }
         throw new Error(
           `Erro ao ${isEdicao ? "atualizar" : "cadastrar"} material (HTTP ${response.status}).`
         );
@@ -133,108 +142,151 @@ export function MaterialFormPage() {
 
       navigate("/materiais", { replace: true });
     } catch (err) {
-      setErro(
-        err instanceof Error
-          ? err.message
-          : `Não foi possível ${isEdicao ? "atualizar" : "cadastrar"} o material.`
-      );
+      if (err instanceof TypeError) {
+        setErro("Não foi possível conectar ao servidor");
+      } else {
+        setErro(
+          err instanceof Error
+            ? err.message
+            : `Não foi possível ${isEdicao ? "atualizar" : "cadastrar"} o material.`
+        );
+      }
       setSalvando(false);
     }
   }
 
   return (
-    <section className="materiais-page materiais-page--form" aria-labelledby="titulo-form-material">
-      <header className="materiais-page__header">
-        <Link to="/materiais">Voltar para a listagem</Link>
-        <h1 id="titulo-form-material">
-          {isEdicao ? "Editar Material" : "Novo Material"}
-        </h1>
-      </header>
-
-      {carregandoDados && (
-        <div className="materiais-state" role="status">
-          <p>Carregando dados do material...</p>
+    <div className="mat-page">
+      <section aria-labelledby="titulo-form-material" className="mat-hero">
+        <div className="mat-container">
+          <Link to="/materiais" className="mat-back-link">
+            ← Voltar para a listagem
+          </Link>
+          <p className="mat-eyebrow">Gerenciamento do catálogo</p>
+          <h1 id="titulo-form-material" className="mat-title">
+            {isEdicao ? "Editar material" : "Novo material"}
+          </h1>
+          <p className="mat-subtitle">
+            {isEdicao
+              ? "Atualize as informações e a disponibilidade do material selecionado."
+              : "Cadastre um novo tipo de material para compor o catálogo da coleta seletiva."}
+          </p>
         </div>
-      )}
+      </section>
 
-      {!carregandoDados && erro && (
-        <div className="materiais-alert materiais-alert--error" role="alert">
-          <p>{erro}</p>
-          {isEdicao && !nome && (
-            <button type="button" onClick={carregarMaterialParaEdicao}>
-              Tentar carregar novamente
-            </button>
-          )}
-        </div>
-      )}
-
-      {!carregandoDados && (
-        <form className="material-form" onSubmit={handleSubmit}>
-          <div className="material-form__field">
-            <label htmlFor="material-nome">Nome</label>
-            <input
-              id="material-nome"
-              type="text"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              placeholder="Ex.: Garrafa PET"
-              maxLength={100}
-              required
-            />
+      <div className="mat-main mat-container">
+        {carregandoDados && (
+          <div role="status" className="mat-alert-error">
+            <p>
+              <strong>Carregando dados do material...</strong>
+            </p>
           </div>
+        )}
 
-          <div className="material-form__field">
-            <label htmlFor="material-categoria">Categoria</label>
-            <select
-              id="material-categoria"
-              value={categoria}
-              onChange={(e) => setCategoria(e.target.value)}
-            >
-              {CATEGORIAS.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+        {!carregandoDados && erro && (
+          <div role="alert" className="mat-alert-error">
+            <p>
+              <strong>{erro}</strong>
+            </p>
+            {isEdicao && !nome && (
+              <button
+                type="button"
+                onClick={carregarMaterialParaEdicao}
+                className="mat-btn-secondary"
+              >
+                Tentar carregar novamente
+              </button>
+            )}
           </div>
+        )}
 
-          <div className="material-form__field">
-            <label htmlFor="material-descricao">Descrição</label>
-            <textarea
-              id="material-descricao"
-              value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
-              placeholder="Ex.: Embalagens plásticas limpas e secas"
-              maxLength={255}
-              rows={3}
-            />
-          </div>
-
-          <div className="material-form__field material-form__field--checkbox">
-            <label htmlFor="material-ativo">
+        {!carregandoDados && (
+          <form onSubmit={handleSubmit} className="mat-card">
+            <div className="mat-field">
+              <label htmlFor="material-nome" className="mat-label">
+                Nome
+              </label>
               <input
-                id="material-ativo"
-                type="checkbox"
-                checked={ativo}
-                onChange={(e) => setAtivo(e.target.checked)}
+                id="material-nome"
+                type="text"
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex.: Garrafa PET"
+                maxLength={100}
+                required
+                className="mat-input"
               />
-              Material ativo
-            </label>
-          </div>
+            </div>
 
-          <div className="material-form__actions">
-            <button type="submit" disabled={salvando}>
-              {salvando
-                ? "Salvando..."
-                : isEdicao
-                  ? "Salvar alterações"
-                  : "Cadastrar material"}
-            </button>
-            <Link to="/materiais">Cancelar</Link>
-          </div>
-        </form>
-      )}
-    </section>
+            <div className="mat-field">
+              <label htmlFor="material-categoria" className="mat-label">
+                Categoria
+              </label>
+              <select
+                id="material-categoria"
+                value={categoria}
+                onChange={(e) => setCategoria(e.target.value)}
+                className="mat-select"
+              >
+                {CATEGORIAS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="mat-field">
+              <label htmlFor="material-descricao" className="mat-label">
+                Descrição
+              </label>
+              <textarea
+                id="material-descricao"
+                value={descricao}
+                onChange={(e) => setDescricao(e.target.value)}
+                placeholder="Ex.: Embalagens plásticas limpas e secas"
+                maxLength={255}
+                rows={3}
+                className="mat-textarea"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="material-ativo" className="mat-actions">
+                <input
+                  id="material-ativo"
+                  type="checkbox"
+                  checked={ativo}
+                  onChange={(e) => setAtivo(e.target.checked)}
+                />
+                <span className="mat-label">Material ativo</span>
+              </label>
+            </div>
+
+            <div className="mat-actions">
+              <button
+                type="submit"
+                disabled={salvando}
+                className="mat-btn-primary"
+              >
+                {salvando
+                  ? "Salvando..."
+                  : isEdicao
+                    ? "Salvar alterações"
+                    : "Cadastrar material"}
+              </button>
+              <Link
+                to="/materiais"
+                className="mat-btn-secondary"
+                style={{ width: "auto" }}
+              >
+                Cancelar
+              </Link>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }
 
