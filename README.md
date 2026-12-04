@@ -1,132 +1,111 @@
 # Coleta Seletiva — Front-end
 
-Aplicação web para consulta de pontos de coleta de recicláveis, materiais aceitos e solicitação de coleta. Consome a API REST do projeto [Coleta Seletiva API](https://github.com/lfernandonassau/MBF202602005).
+Aplicação web para encontrar pontos de coleta em Maceió e consultar os materiais recebidos em cada local. O front-end consome a API REST do projeto [Coleta Seletiva API](https://github.com/lfernandonassau/MBF202602005).
+
+## Funcionalidades
+
+- Cadastro de conta e login com autenticação JWT.
+- Sessão mantida após recarregar a página e opção para sair da conta.
+- Consulta paginada de pontos de coleta, com filtros por nome/endereço, bairro, material aceito e situação.
+- Detalhes do ponto, incluindo endereço, funcionamento, telefone e materiais aceitos, com capacidade e observações quando informadas.
+- Catálogo de materiais com pesquisa por nome e categoria e tela de detalhes.
+- Solicitação de coleta escolhendo um ponto e os materiais aceitos por ele; lista e detalhes para acompanhar os pedidos.
+- Acompanhamento das solicitações nos estados Pendente, Confirmada, Coletada e Cancelada, respeitando as transições permitidas.
+- Cadastro, edição e exclusão de pontos, vínculos de materiais aceitos e materiais disponíveis para contas `ADMIN`.
+- Rotas privadas para usuários autenticados e feedback quando a sessão expira ou o perfil não tem permissão.
+- Layout responsivo, labels associados aos campos, navegação por teclado e foco visível.
+
+Contas criadas pelo cadastro recebem o perfil `USER`. Para habilitar ações administrativas, uma conta deve receber o perfil `ADMIN` no banco; veja as instruções no [README da API](https://github.com/lfernandonassau/MBF202602005/blob/fix/security-required-jwt-secret/README.md#banco-de-dados-e-carga-inicial). A API também valida as permissões, portanto ocultar botões no front-end não substitui a segurança do back-end.
 
 ## Tecnologias
 
-- React 19 + TypeScript
+- React 19 e TypeScript
 - Vite
 - React Router
-- Vitest + React Testing Library
+- Vitest e React Testing Library
 - ESLint
 
 ## Pré-requisitos
 
 - Node.js 20.19 ou superior
-- API do back-end rodando (por padrão em `http://localhost:8080`)
+- API do back-end em execução, normalmente em `http://localhost:8080`
+- PostgreSQL configurado para a API
 
-## Como rodar
+## Executar localmente
+
+1. Inicie o PostgreSQL e a API seguindo o [README do back-end](https://github.com/lfernandonassau/MBF202602005/blob/fix/security-required-jwt-secret/README.md).
+2. Nesta pasta do front-end, instale as dependências e inicie o Vite:
 
 ```bash
 npm install
 npm run dev
 ```
 
-A aplicação abre em `http://localhost:5173`.
+3. Acesse <http://localhost:5173>.
+4. Crie uma conta em **Criar conta** ou entre com uma conta existente. O cadastro público cria uma conta `USER`; para testar operações administrativas, use uma conta promovida a `ADMIN` conforme o [README do back-end](https://github.com/lfernandonassau/MBF202602005/blob/fix/security-required-jwt-secret/README.md#promover-uma-conta-de-demonstra%C3%A7%C3%A3o-para-admin) e faça login novamente.
 
-## Variáveis de ambiente
+### Endereço da API
 
-Crie um arquivo `.env` na raiz do projeto:
+Por padrão, o front-end usa `http://localhost:8080`. Para usar outro endereço, crie `.env` na raiz do front:
 
-```
+```env
 VITE_API_URL=http://localhost:8080
 ```
 
-| Variável | Descrição |
-|---|---|
-| `VITE_API_URL` | Endereço base da API do back-end |
+Em produção, configure `VITE_API_URL` na plataforma de deploy com a URL pública da API. O back-end deve permitir a origem do site na configuração de CORS.
 
-Em produção, configure essa variável no painel da plataforma de deploy, apontando para a URL pública da API.
+## Rotas principais
+
+| Caminho | Acesso | Tela |
+|---|---|---|
+| `/` | Público | Página inicial |
+| `/login` | Visitante | Entrar |
+| `/cadastro` | Visitante | Criar conta |
+| `/pontos-coleta` | Autenticado | Lista e filtros de pontos |
+| `/pontos-coleta/:id` | Autenticado | Detalhes do ponto e materiais aceitos |
+| `/pontos-coleta/novo` | `ADMIN` | Cadastrar ponto |
+| `/pontos-coleta/:id/editar` | `ADMIN` | Editar ponto |
+| `/materiais` | Autenticado | Catálogo e filtros de materiais |
+| `/materiais/:id` | Autenticado | Detalhes do material |
+| `/materiais/novo` | `ADMIN` | Cadastrar material |
+| `/materiais/:id/editar` | `ADMIN` | Editar material |
+| `/solicitacoes` | Autenticado | Listar e acompanhar solicitações |
+| `/solicitacoes/nova` | Autenticado | Criar solicitação de coleta |
+| `/solicitacoes/:id` | Autenticado | Ver detalhes e acompanhar o status |
+| Qualquer rota não encontrada | Público | Página 404 |
 
 ## Scripts
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Confere os tipos e gera a versão de produção em `dist/` |
-| `npm run preview` | Abre a versão de produção localmente |
-| `npm test` | Roda a suíte de testes |
-| `npm run lint` | Roda o ESLint |
+| `npm run dev` | Inicia o servidor local |
+| `npm run build` | Verifica os tipos e gera `dist/` |
+| `npm run preview` | Pré-visualiza a versão de produção |
+| `npm run test` | Executa a suíte Vitest |
+| `npm run lint` | Executa o ESLint |
 
-## Estrutura do projeto
+## Estrutura
 
-```
+```text
 src/
-├── components/   Componentes reutilizáveis (Layout, SearchForm)
-├── hooks/        Hooks customizados (useFetch)
-├── pages/        Telas da aplicação
+├── components/   Layout, navegação e proteção de rotas
+├── context/      Estado da sessão e reducer de autenticação
+├── hooks/        Hooks compartilhados
+├── pages/        Telas de início, autenticação, materiais, pontos e solicitações
 ├── routes/       Configuração do React Router
-├── services/     Comunicação com a API (apiClient)
+├── services/     Chamadas HTTP para a API
 ├── test/         Testes e configuração do Vitest
 └── types/        Tipos TypeScript compartilhados
 ```
 
-## Camada de serviços
-
-Todas as chamadas à API passam por `src/services/apiClient.ts`:
-
-- usa `fetch` com `async/await`;
-- envia o token JWT no cabeçalho `Authorization` quando existe;
-- confere o status HTTP e, em caso de erro, lança um `ApiError` com `status`, `message` e `fieldErrors`;
-- trata a falha de conexão como `ApiError` de status `0`.
-
-```ts
-import { api } from '../services/apiClient'
-
-const material = await api<Material>('/api/materiais/1')
-```
-
-### Hook `useFetch`
-
-Controla os estados de carregamento, erro e dados, e oferece `refetch` para o "tentar novamente":
-
-```tsx
-const { data, loading, error, refetch } = useFetch(() => api<Material[]>('/api/materiais'))
-```
-
-## Rotas
-
-As rotas ficam em `src/routes/index.tsx`, todas dentro do layout compartilhado.
-
-| Caminho | Tela |
-|---|---|
-| `/` | Início |
-| `/exemplo/:id` | Exemplo de rota com parâmetro |
-| `*` | Página 404 |
-
-Para adicionar uma tela, crie a página em `src/pages/`, registre a rota em `children` (antes da rota `*`) e inclua o link na lista `links` do `Layout`.
-
-## Acessibilidade e responsividade
-
-- Estrutura semântica (`header`, `nav`, `main`, `footer`);
-- link "Pular para o conteúdo" para navegação por teclado;
-- foco visível em todos os elementos interativos;
-- campos com `label` associado e mensagens de erro anunciadas por leitores de tela (`role="alert"`);
-- layout adaptável a telas pequenas.
-
-## Testes
+## Testes e qualidade
 
 ```bash
-npm test
+npm run test
+npm run lint
+npm run build
 ```
-
-A suíte cobre:
-
-- validação de formulário e interação do usuário (`SearchForm`);
-- sucesso e erro da API com `fetch` simulado (`apiClient`);
-- renderização da página 404.
 
 ## Deploy
 
-O projeto gera arquivos estáticos em `dist/` com `npm run build`. Em plataformas como Vercel ou Netlify:
-
-- **Comando de build:** `npm run build`
-- **Pasta de saída:** `dist`
-- **Variável de ambiente:** `VITE_API_URL` com a URL da API em produção
-- **Rotas do React Router:** configure o redirecionamento de todas as rotas para `index.html`, para que endereços como `/exemplo/5` funcionem ao recarregar a página.
-
-No back-end, a variável `CORS_ALLOWED_ORIGINS` precisa conter a URL do front publicado, sem barra no final.
-
-## Equipe
-
-Projeto acadêmico desenvolvido em grupo.
+O comando `npm run build` gera a pasta `dist/`. Configure a plataforma para servir essa pasta e redirecionar as rotas do React Router para `index.html`, para permitir recarregar páginas como `/pontos-coleta/1`. Defina `VITE_API_URL` para a URL pública da API e configure o CORS do back-end para aceitar a origem publicada do front.
