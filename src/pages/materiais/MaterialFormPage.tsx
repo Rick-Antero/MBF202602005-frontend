@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { clearSessionAfterUnauthorized } from "../../services/apiClient";
 
 export interface MaterialPayload {
   nome: string;
@@ -58,6 +59,7 @@ export function MaterialFormPage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status === 404) {
           throw new Error("Material não encontrado para edição.");
         }
@@ -129,6 +131,7 @@ export function MaterialFormPage() {
       });
 
       if (!response.ok) {
+        clearSessionAfterUnauthorized(response.status);
         if (response.status >= 500) {
           throw new Error("Não foi possível conectar ao servidor");
         }
