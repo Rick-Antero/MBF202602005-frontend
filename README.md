@@ -2,7 +2,7 @@
 
 Aplicação web do sistema acadêmico de coleta seletiva em Maceió/AL. O front-end permite consultar pontos de coleta e materiais aceitos, além de criar e acompanhar solicitações de coleta. Ele consome a [API do projeto](https://github.com/lfernandonassau/MBF202602005).
 
-**Aplicação publicada:** <https://mbf202602005-frontend.onrender.com>
+**Aplicação publicada:** <https://mbf-202602005-frontend.vercel.app>
 
 **API:** <https://coleta-seletiva-api.onrender.com>
 
@@ -101,15 +101,19 @@ npm run build
 
 ## Publicação
 
-O front-end está publicado no Render como Static Site. A configuração de publicação é:
+A aplicação está publicada na Vercel: <https://mbf-202602005-frontend.vercel.app>.
 
-- Comando de build: `npm install && npm run build`
-- Diretório publicado: `dist`
-- Variável `VITE_API_URL`: endereço público da API
-- Regra de rewrite: `/*` para `/index.html`, para permitir recarregar diretamente as rotas do React Router
+O projeto Vercel está conectado ao repositório e publica a branch `feat/pontos-coleta` em produção. Novos commits nessa branch atualizam o site; outras branches geram prévias.
 
-No back-end, configure `CORS_ALLOWED_ORIGINS` para incluir a origem do front-end publicado. O valor de `VITE_API_URL` é incorporado durante o build; publique novamente após alterá-lo. Os serviços gratuitos do Render podem levar alguns segundos para responder após um período sem uso.
+Configuração do projeto:
 
+- Framework: Vite
+- Comando de build: `npm run build`
+- Diretório de saída: `dist`
+- Variável `VITE_API_URL`: `https://coleta-seletiva-api.onrender.com`
+- O arquivo `vercel.json` reescreve as rotas do React Router para `index.html`, permitindo recarregar páginas internas.
+
+O valor de `VITE_API_URL` é incorporado durante o build. Depois de alterá-lo na Vercel, faça uma nova publicação. No back-end, `CORS_ALLOWED_ORIGINS` deve incluir `https://mbf-202602005-frontend.vercel.app`.
 ## Estrutura do projeto
 
 ```text
